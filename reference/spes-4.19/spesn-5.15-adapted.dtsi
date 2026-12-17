@@ -1,6 +1,6 @@
 /* Xiaomi Redmi Note 11 (spesn) - 5.15 port (WIP)
  * Auto-adapted from 4.19 spes source (JDev09/kernel_xiaomi_spes).
- * Needs manual validation against khaje 5.15 base DTS (panel/touch/camera/power nodes may differ).
+ * Needs manual validation against khaje 5.15 base DTS.
  */
 #include "khaje-idp.dtsi"
 

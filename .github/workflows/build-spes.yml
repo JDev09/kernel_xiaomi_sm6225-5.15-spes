@@ -37,18 +37,38 @@ jobs:
             cp /tmp/sm6225-dt/Makefile arch/arm64/boot/dts/vendor/Makefile
           fi
           mkdir -p arch/arm64/boot/dts/vendor/qcom/spes
-          cp -f reference/spes-4.19/spes.dtsi arch/arm64/boot/dts/vendor/qcom/spes/spes-4.19-ref.dtsi || true
-          cp -f reference/spes-4.19/spesn.dtsi arch/arm64/boot/dts/vendor/qcom/spes/spesn-4.19-ref.dtsi || true
-          cp -f reference/spes-4.19/spes-sm5602.dtsi arch/arm64/boot/dts/vendor/qcom/spes/spes-sm5602-4.19-ref.dtsi || true
-          # copy overlays to vendor/qcom root (same level as khaje overlays)
+          # use adapted (4.19->5.15) refs
+          cp -f reference/spes-4.19/spes-5.15-adapted.dtsi arch/arm64/boot/dts/vendor/qcom/spes/spes-4.19-ref.dtsi
+          cp -f reference/spes-4.19/spesn-5.15-adapted.dtsi arch/arm64/boot/dts/vendor/qcom/spes/spesn-4.19-ref.dtsi
+          cp -f reference/spes-4.19/spes-sm5602-5.15-adapted.dtsi arch/arm64/boot/dts/vendor/qcom/spes/spes-sm5602-4.19-ref.dtsi
+          # place overlays at vendor/qcom root (same level as khaje overlays)
           cp -f arch/arm64/boot/dts/vendor/qcom/spes/spes-khaje-idp-overlay.dts arch/arm64/boot/dts/vendor/qcom/spes-khaje-idp-overlay.dts
           cp -f arch/arm64/boot/dts/vendor/qcom/spes/spesn-khaje-idp-overlay.dts arch/arm64/boot/dts/vendor/qcom/spesn-khaje-idp-overlay.dts
-          # patch Makefile
-          if [ -f arch/arm64/boot/dts/vendor/qcom/Makefile ]; then
-            if ! grep -q "spes-khaje-idp-overlay" arch/arm64/boot/dts/vendor/qcom/Makefile; then
-              printf '\n# Xiaomi Redmi Note 11 (spes/spesn) - WIP port\nKHAJE_BOARDS += \\\n\t\tspes-khaje-idp-overlay.dtbo \\\n\t\tspesn-khaje-idp-overlay.dtbo\n' >> arch/arm64/boot/dts/vendor/qcom/Makefile
-            fi
-          fi
+          # patch Makefile: add spes boards to KHAJE_BOARDS and regenerate khaje dtb rule
+          python3 - <<'PY'
+          import re, pathlib
+          p = pathlib.Path('arch/arm64/boot/dts/vendor/qcom/Makefile')
+          if not p.exists():
+              print('No vendor qcom Makefile'); raise SystemExit(0)
+          s = p.read_text()
+          if 'spes-khaje-idp-overlay' in s:
+              print('already patched'); raise SystemExit(0)
+          # try to insert into KHAJE_BOARDS block
+          m = re.search(r'(KHAJE_BOARDS\s*\+=\s*\\\n(?:.*\\\n)*?.*?(?:\.dtbo)?\n)', s, re.S)
+          if m:
+              old = m.group(1)
+              ins = old.rstrip() + ' \\\n\t\tspes-khaje-idp-overlay.dtbo \\\n\t\tspesn-khaje-idp-overlay.dtbo\n'
+              s = s.replace(old, ins, 1)
+              p.write_text(s)
+              print('patched KHAJE_BOARDS')
+          else:
+              # fallback: append explicit rules
+              s += '\n# Xiaomi Redmi Note 11 (spes/spesn) - WIP port\n'
+              s += 'khaje-dtb-$(CONFIG_ARCH_KHAJE) += $(call add-overlays, spes-khaje-idp-overlay.dtbo spesn-khaje-idp-overlay.dtbo,$(KHAJE_BASE_DTB))\n'
+              s += 'dtb-y += $(khaje-dtb-y)\n'
+              p.write_text(s)
+              print('appended fallback rule')
+          PY
           echo "=== spes files ==="; ls -la arch/arm64/boot/dts/vendor/qcom/spes || true
           echo "=== overlay files ==="; ls -la arch/arm64/boot/dts/vendor/qcom/spes*-khaje-idp-overlay.dts || true
 
