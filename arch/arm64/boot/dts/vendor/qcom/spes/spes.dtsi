@@ -1,0 +1,6 @@
+/* Xiaomi Redmi Note 11 (spes) - 5.15 port device include (WIP)
+ * Ported from 4.19 vendor/qcom/spes.dtsi. Requires validation against 5.15 khaje base.
+ */
+&tlmm {
+	/* placeholders: copy/adjust pinctrl from 4.19 spes.dtsi as needed */
+};
