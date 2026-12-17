@@ -7,10 +7,10 @@
 #include <dt-bindings/gpio/gpio.h>
 #include <dt-bindings/input/input.h>
 #include <dt-bindings/iio/qcom,spmi-vadc.h>
-#include "../khaje-idp.dtsi"
-#include "../khaje-idp-pm7250b.dtsi"
-#include "spes-sm5602-4.19-ref.dtsi"
-#include "spes-4.19-ref.dtsi"
+#include "khaje-idp.dtsi"
+#include "khaje-idp-pm7250b.dtsi"
+#include "spes/spes-sm5602-4.19-ref.dtsi"
+#include "spes/spes-4.19-ref.dtsi"
 
 / {
 	model = "Xiaomi Redmi Note 11 (spes) [5.15 port WIP]";

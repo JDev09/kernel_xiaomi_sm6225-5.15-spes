@@ -33,30 +33,24 @@ jobs:
           git clone --depth=1 https://github.com/xiaomi-6225-AD/android_kernel_xiaomi_sm6225-devicetrees /tmp/sm6225-dt
           mkdir -p arch/arm64/boot/dts/vendor/qcom
           rsync -a --ignore-existing /tmp/sm6225-dt/qcom/ arch/arm64/boot/dts/vendor/qcom/
-          # also copy top-level vendor makefile if needed
           if [ -f /tmp/sm6225-dt/Makefile ] && [ ! -f arch/arm64/boot/dts/vendor/Makefile ]; then
             cp /tmp/sm6225-dt/Makefile arch/arm64/boot/dts/vendor/Makefile
           fi
-          # ensure spes port files override
           mkdir -p arch/arm64/boot/dts/vendor/qcom/spes
           cp -f reference/spes-4.19/spes.dtsi arch/arm64/boot/dts/vendor/qcom/spes/spes-4.19-ref.dtsi || true
           cp -f reference/spes-4.19/spesn.dtsi arch/arm64/boot/dts/vendor/qcom/spes/spesn-4.19-ref.dtsi || true
           cp -f reference/spes-4.19/spes-sm5602.dtsi arch/arm64/boot/dts/vendor/qcom/spes/spes-sm5602-4.19-ref.dtsi || true
-          # add spes dtbo to vendor/qcom/Makefile if present
+          # copy overlays to vendor/qcom root (same level as khaje overlays)
+          cp -f arch/arm64/boot/dts/vendor/qcom/spes/spes-khaje-idp-overlay.dts arch/arm64/boot/dts/vendor/qcom/spes-khaje-idp-overlay.dts
+          cp -f arch/arm64/boot/dts/vendor/qcom/spes/spesn-khaje-idp-overlay.dts arch/arm64/boot/dts/vendor/qcom/spesn-khaje-idp-overlay.dts
+          # patch Makefile
           if [ -f arch/arm64/boot/dts/vendor/qcom/Makefile ]; then
             if ! grep -q "spes-khaje-idp-overlay" arch/arm64/boot/dts/vendor/qcom/Makefile; then
-              cat >> arch/arm64/boot/dts/vendor/qcom/Makefile << 'MK'
-
-# Xiaomi Redmi Note 11 (spes/spesn) - WIP port
-KHAJE_SPES_BOARDS += \
-		spes-khaje-idp-overlay.dtbo
-khaje-dtb-$(CONFIG_ARCH_KHAJE) += $(call add-overlays, $(KHAJE_SPES_BOARDS),$(KHAJE_BASE_DTB))
-dtb-y += $(khaje-dtb-y)
-MK
+              printf '\n# Xiaomi Redmi Note 11 (spes/spesn) - WIP port\nKHAJE_BOARDS += \\\n\t\tspes-khaje-idp-overlay.dtbo \\\n\t\tspesn-khaje-idp-overlay.dtbo\n' >> arch/arm64/boot/dts/vendor/qcom/Makefile
             fi
           fi
-          echo "=== spes files ==="
-          ls -la arch/arm64/boot/dts/vendor/qcom/spes || true
+          echo "=== spes files ==="; ls -la arch/arm64/boot/dts/vendor/qcom/spes || true
+          echo "=== overlay files ==="; ls -la arch/arm64/boot/dts/vendor/qcom/spes*-khaje-idp-overlay.dts || true
 
       - name: Download ZyC Clang
         run: |
