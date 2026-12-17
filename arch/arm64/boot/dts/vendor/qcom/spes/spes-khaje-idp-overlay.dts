@@ -7,8 +7,8 @@
 #include <dt-bindings/gpio/gpio.h>
 #include <dt-bindings/input/input.h>
 #include <dt-bindings/iio/qcom,spmi-vadc.h>
-#include "khaje-idp.dtsi"
-#include "khaje-idp-pm7250b.dtsi"
+#include "../khaje-idp.dtsi"
+#include "../khaje-idp-pm7250b.dtsi"
 
 / {
 	model = "Xiaomi Redmi Note 11 (spes) [5.15 port WIP]";
@@ -16,33 +16,11 @@
 	qcom,board-id = <0x10022 0>;
 };
 
-/* --- spes device nodes (ported from 4.19, WIP) --- */
-/* NOTE: This is a best-effort port. Node names/properties may require
- * adjustment for msm-5.15 khaje device tree. Boot is NOT guaranteed
- * without matching vendor and hardware validation. */
-
-&soc {
-	mtp_batterydata: qcom,battery-data {
-		qcom,batt-id-range-pct = <15>;
-		#include "qg-batterydata-atl436186020H_3780mAh.dtsi"
-		#include "qg-batterydata-atl466271_3300mAh.dtsi"
-	};
-};
-
-&pm6125_gpios {
-	/* keep base; spes-specific gpio customizations TBD */
-};
-
-&qupv3_se2_i2c {
-	status = "ok";
-	/* Spes touch: focaltech / nt36xxx (ported from 4.19 - verify 5.15 driver binding) */
-};
-
-&sdhc_1 {
-	status = "ok";
-};
-
-&sdhc_2 {
-	status = "ok";
-	cd-gpios = <&tlmm 88 GPIO_ACTIVE_LOW>;
-};
+/*
+ * WIP port notes:
+ * - Based on khaje-idp (SM6225) 5.15 devicetree.
+ * - Device-specific nodes from 4.19 spes (panel/touch/fingerprint/charger/NFC/audio)
+ *   must be ported here incrementally.
+ * - This compiles only when khaje base DTS files are present in arch/arm64/boot/dts/vendor/qcom/
+ *   (the workflow fetches them from xiaomi-6225-AD/android_kernel_xiaomi_sm6225-devicetrees).
+ */

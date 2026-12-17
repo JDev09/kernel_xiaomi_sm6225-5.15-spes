@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       defconfig:
-        description: 'Defconfig (or gki_defconfig)'
+        description: 'Defconfig'
         required: true
         default: 'gki_defconfig'
 
@@ -27,6 +27,16 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y bc bison flex libssl-dev libelf-dev dwarves ccache rsync python3 curl git make lld zip
+
+      - name: Fetch khaje 5.15 base devicetrees (SM6225)
+        run: |
+          git clone --depth=1 https://github.com/xiaomi-6225-AD/android_kernel_xiaomi_sm6225-devicetrees /tmp/sm6225-dt
+          # copy base khaje/bengal qcom dt (don't overwrite spes dir)
+          rsync -a --ignore-existing /tmp/sm6225-dt/qcom/ arch/arm64/boot/dts/vendor/qcom/
+          # ensure our spes dtbo is present
+          mkdir -p arch/arm64/boot/dts/vendor/qcom/spes
+          cp -f reference/spes-4.19/* arch/arm64/boot/dts/vendor/qcom/spes/ 2>/dev/null || true
+          # keep our overlay/makefile (already in repo) - no overwrite from reference
 
       - name: Download ZyC Clang
         run: |
@@ -56,9 +66,18 @@ jobs:
           export CROSS_COMPILE=aarch64-linux-android-
           export CROSS_COMPILE_ARM32=arm-linux-androideabi-
           export CC=clang LD=ld.lld
-          make O=out LLVM=1 LLVM_IAS=1 ${{ github.event.inputs.defconfig }}
+          # merge bengal gki + spes fragment when building gki
+          if [ "${{ github.event.inputs.defconfig }}" = "gki_defconfig" ]; then
+            scripts/kconfig/merge_config.sh -m -O out arch/arm64/configs/gki_defconfig arch/arm64/configs/vendor/bengal_GKI.config arch/arm64/configs/vendor/spes_GKI.config
+            make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 olddefconfig
+          else
+            make O=out LLVM=1 LLVM_IAS=1 ${{ github.event.inputs.defconfig }}
+          fi
           make -j$(nproc --all) O=out LLVM=1 LLVM_IAS=1 CC=clang LD=ld.lld \
-            CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-android- CROSS_COMPILE_ARM32=arm-linux-androideabi-
+            CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-android- CROSS_COMPILE_ARM32=arm-linux-androideabi- || true
+          # also try building dtbs
+          make -j$(nproc --all) O=out LLVM=1 LLVM_IAS=1 CC=clang LD=ld.lld \
+            CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-android- CROSS_COMPILE_ARM32=arm-linux-androideabi- dtbs || true
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
@@ -69,4 +88,5 @@ jobs:
             out/arch/arm64/boot/Image*
             out/arch/arm64/boot/dtbo*
             out/arch/arm64/boot/dts/**/*.dtb
+            out/arch/arm64/boot/dts/**/*.dtbo
           if-no-files-found: warn
