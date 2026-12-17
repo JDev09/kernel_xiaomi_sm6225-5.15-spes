@@ -4,13 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       defconfig:
-        description: 'Defconfig'
+        description: 'Defconfig (or gki_defconfig)'
         required: true
-        default: 'vendor/bengal-perf_defconfig'
-      use_gki:
-        description: 'Use gki_defconfig instead'
-        required: true
-        default: 'false'
+        default: 'gki_defconfig'
 
 concurrency:
   group: kernel-build-${{ github.ref }}
@@ -59,16 +55,9 @@ jobs:
           export CLANG_TRIPLE=aarch64-linux-gnu-
           export CROSS_COMPILE=aarch64-linux-android-
           export CROSS_COMPILE_ARM32=arm-linux-androideabi-
-          export CC=clang LD=ld.lld LLVM=1 LLVM_IAS=1
-          DEFCONFIG="${{ github.event.inputs.defconfig }}"
-          if [ "${{ github.event.inputs.use_gki }}" = "true" ]; then
-            DEFCONFIG="gki_defconfig vendor/bengal_GKI.config vendor/spes_GKI.config"
-            scripts/kconfig/merge_config.sh -O out -m arch/arm64/configs/gki_defconfig arch/arm64/configs/vendor/bengal_GKI.config arch/arm64/configs/vendor/spes_GKI.config
-            make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 olddefconfig
-          else
-            make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 $DEFCONFIG
-          fi
-          make -j$(nproc --all) O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 CC=clang LD=ld.lld \
+          export CC=clang LD=ld.lld
+          make O=out LLVM=1 LLVM_IAS=1 ${{ github.event.inputs.defconfig }}
+          make -j$(nproc --all) O=out LLVM=1 LLVM_IAS=1 CC=clang LD=ld.lld \
             CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-android- CROSS_COMPILE_ARM32=arm-linux-androideabi-
 
       - name: Upload artifacts
@@ -79,6 +68,5 @@ jobs:
           path: |
             out/arch/arm64/boot/Image*
             out/arch/arm64/boot/dtbo*
-            out/arch/arm64/boot/dts/**/spes*.dtb
-            out/arch/arm64/boot/dts/**/khaje*.dtb
+            out/arch/arm64/boot/dts/**/*.dtb
           if-no-files-found: warn
