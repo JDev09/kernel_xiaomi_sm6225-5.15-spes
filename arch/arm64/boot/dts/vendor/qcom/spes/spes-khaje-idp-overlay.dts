@@ -9,18 +9,11 @@
 #include <dt-bindings/iio/qcom,spmi-vadc.h>
 #include "../khaje-idp.dtsi"
 #include "../khaje-idp-pm7250b.dtsi"
+#include "spes-sm5602-4.19-ref.dtsi"
+#include "spes-4.19-ref.dtsi"
 
 / {
 	model = "Xiaomi Redmi Note 11 (spes) [5.15 port WIP]";
 	compatible = "qcom,khaje-idp", "qcom,khaje", "qcom,idp", "xiaomi,spes";
 	qcom,board-id = <0x10022 0>;
 };
-
-/*
- * WIP port notes:
- * - Based on khaje-idp (SM6225) 5.15 devicetree.
- * - Device-specific nodes from 4.19 spes (panel/touch/fingerprint/charger/NFC/audio)
- *   must be ported here incrementally.
- * - This compiles only when khaje base DTS files are present in arch/arm64/boot/dts/vendor/qcom/
- *   (the workflow fetches them from xiaomi-6225-AD/android_kernel_xiaomi_sm6225-devicetrees).
- */

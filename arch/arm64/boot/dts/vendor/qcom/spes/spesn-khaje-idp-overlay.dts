@@ -1,0 +1,19 @@
+/dts-v1/;
+/plugin/;
+
+#include <dt-bindings/interrupt-controller/arm-gic.h>
+#include <dt-bindings/clock/qcom,gcc-khaje.h>
+#include <dt-bindings/clock/qcom,rpmcc.h>
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/input/input.h>
+#include <dt-bindings/iio/qcom,spmi-vadc.h>
+#include "../khaje-idp.dtsi"
+#include "../khaje-idp-pm7250b.dtsi"
+#include "spes-sm5602-4.19-ref.dtsi"
+#include "spesn-4.19-ref.dtsi"
+
+/ {
+	model = "Xiaomi Redmi Note 11 NFC (spesn) [5.15 port WIP]";
+	compatible = "qcom,khaje-idp", "qcom,khaje", "qcom,idp", "xiaomi,spesn";
+	qcom,board-id = <0x10022 1>;
+};
