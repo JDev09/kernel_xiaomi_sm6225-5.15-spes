@@ -2,18 +2,22 @@
 /plugin/;
 
 #include <dt-bindings/interrupt-controller/arm-gic.h>
-#include <dt-bindings/clock/qcom,gcc-khaje.h>
-#include <dt-bindings/clock/qcom,rpmcc.h>
-#include <dt-bindings/gpio/gpio.h>
-#include <dt-bindings/input/input.h>
-#include <dt-bindings/iio/qcom,spmi-vadc.h>
 #include "khaje-idp.dtsi"
 #include "khaje-idp-pm7250b.dtsi"
-#include "spes/spes-sm5602-4.19-ref.dtsi"
-#include "spes/spes-4.19-ref.dtsi"
 
 / {
-	model = "Xiaomi Redmi Note 11 (spes) [5.15 port WIP]";
+	model = "Xiaomi Redmi Note 11 (spes) [5.15 port WIP - minimal]";
 	compatible = "qcom,khaje-idp", "qcom,khaje", "qcom,idp", "xiaomi,spes";
 	qcom,board-id = <0x10022 0>;
 };
+
+/*
+ * Minimal/compilable overlay. The full device-node port from 4.19 is in:
+ *   spes/spes-4.19-ref.dtsi
+ *   spes/spes-sm5602-4.19-ref.dtsi
+ * and the aggressive draft overlay:
+ *   spes/spes-khaje-idp-full-overlay.dts (not wired into Makefile by default)
+ *
+ * Next porting steps: incrementally move validated nodes (panel/touch/charger/nfc/fingerprint/audio)
+ * from the 4.19 refs into this overlay, adapting labels/properties to khaje 5.15 base.
+ */
